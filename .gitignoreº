@@ -1,0 +1,17 @@
+# Node / Angular
+node_modules/
+dist/
+.env
+*.log
+
+# Java / Spring Boot
+*.class
+target/
+*.jar
+*.war
+*.iml
+.idea/
+*.DS_Store
+
+# Sistema
+.vscode/

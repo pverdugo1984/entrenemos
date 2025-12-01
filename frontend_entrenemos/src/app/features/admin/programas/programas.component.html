@@ -1,0 +1,151 @@
+<div class="programas-admin-container">
+    <div class="header-section">
+        <h1>💪 Gestión de Programas de Entrenamiento</h1>
+        <button class="btn-nuevo" (click)="abrirFormulario()">
+            ➕ Nuevo Programa
+        </button>
+    </div>
+
+    <!-- Mensaje de error -->
+    @if (error) {
+    <div class="error-message">
+        <p>❌ {{ error }}</p>
+    </div>
+    }
+
+    <!-- Estado de carga -->
+    @if (cargando && entrenamientos.length === 0) {
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <p>Cargando programas...</p>
+    </div>
+    }
+
+    <!-- Lista de entrenamientos -->
+    @if (!cargando || entrenamientos.length > 0) {
+    <div class="entrenamientos-grid">
+        @for (entrenamiento of entrenamientos; track entrenamiento.id) {
+        <div class="entrenamiento-card">
+            <div class="card-header">
+                <h3 class="entrenamiento-nombre">{{ entrenamiento.nombre }}</h3>
+                <div class="card-actions">
+                    <button class="btn-editar" (click)="abrirFormulario(entrenamiento)">
+                        ✏️
+                    </button>
+                    <button class="btn-eliminar" (click)="eliminar(entrenamiento.id!)">
+                        🗑️
+                    </button>
+                </div>
+            </div>
+
+            @if (entrenamiento.descripcion) {
+            <p class="entrenamiento-descripcion">{{ entrenamiento.descripcion }}</p>
+            }
+
+            <div class="entrenamiento-info">
+                <div class="info-item">
+                    <span class="info-label">📅 Inicio:</span>
+                    <span class="info-value">{{ formatearFecha(entrenamiento.fechaInicio) }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">📅 Fin:</span>
+                    <span class="info-value">{{ formatearFecha(entrenamiento.fechaFin) }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">🏋️ Ejercicios:</span>
+                    <span class="info-value">
+                        {{ entrenamiento.ejerciciosIds?.length || entrenamiento.ejercicios?.length || 0 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        }
+
+        @if (entrenamientos.length === 0) {
+        <div class="sin-entrenamientos">
+            <p>📭 No hay programas de entrenamiento creados</p>
+            <button class="btn-nuevo" (click)="abrirFormulario()">
+                Crear el primero
+            </button>
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Modal de formulario -->
+    @if (mostrarFormulario) {
+    <div class="modal-overlay" (click)="cerrarFormulario()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>{{ editando ? "✏️ Editar Programa" : "➕ Nuevo Programa" }}</h2>
+                <button class="btn-cerrar" (click)="cerrarFormulario()">✕</button>
+            </div>
+
+            <form class="formulario" (ngSubmit)="guardar()">
+                <div class="form-group">
+                    <label for="nombre">Nombre del Programa *</label>
+                    <input type="text" id="nombre" [(ngModel)]="entrenamientoForm.nombre" name="nombre" required
+                        placeholder="Ej: Plan de Fuerza 4 Semanas" />
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción</label>
+                    <textarea id="descripcion" [(ngModel)]="entrenamientoForm.descripcion" name="descripcion" rows="3"
+                        placeholder="Describe el programa de entrenamiento..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fechaInicio">Fecha de Inicio</label>
+                        <input type="date" id="fechaInicio" [(ngModel)]="entrenamientoForm.fechaInicio"
+                            name="fechaInicio" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fechaFin">Fecha de Fin</label>
+                        <input type="date" id="fechaFin" [(ngModel)]="entrenamientoForm.fechaFin" name="fechaFin" />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ejercicios del Programa</label>
+                    <div class="ejercicios-list">
+                        @if (ejercicios.length === 0) {
+                        <p class="sin-ejercicios">No hay ejercicios disponibles. Crea ejercicios primero.</p>
+                        } @else {
+                        @for (ejercicio of ejercicios; track ejercicio.id) {
+                        <label class="ejercicio-checkbox">
+                            <input type="checkbox" [checked]="estaSeleccionado(ejercicio.id!)"
+                                (change)="toggleEjercicio(ejercicio.id!)" />
+                            <span class="ejercicio-info">
+                                <span class="ejercicio-nombre">{{ ejercicio.nombre }}</span>
+                                @if (ejercicio.tipo) {
+                                <span class="ejercicio-tipo">{{ ejercicio.tipo }}</span>
+                                }
+                            </span>
+                        </label>
+                        }
+                        }
+                    </div>
+                    <p class="ejercicios-seleccionados">
+                        {{ ejerciciosSeleccionados.length }} ejercicio(s) seleccionado(s)
+                    </p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancelar" (click)="cerrarFormulario()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-guardar" [disabled]="cargando">
+                        @if (cargando) {
+                        <span>⏳ Guardando...</span>
+                        } @else {
+                        <span>{{ editando ? "💾 Actualizar" : "✅ Crear" }}</span>
+                        }
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>
